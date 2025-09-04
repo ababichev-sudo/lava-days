@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Дней, когда мы не проебали Лавку без Женьки</title>
+  <meta name="description" content="Счётчик дней с 3 сентября 2025 и плеер Яндекс.Музыки" />
+  <style>
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: #111;
+      background: #fafafa;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    main.center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .title {
+      font-size: clamp(24px, 4vw, 44px);
+      margin: 0 0 12px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    #output {
+      font-size: clamp(40px, 10vw, 120px);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+    .sub {
+      margin-top: 10px;
+      font-size: clamp(14px, 2.5vw, 20px);
+      color: #555;
+    }
+    footer {
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .player {
+      border: none;
+      width: 100%;
+      max-width: 614px;
+      height: 244px;
+    }
+  </style>
+</head>
+<body>
+  <main class="center">
+    <div class="wrap">
+      <h1 class="title">Дней, когда мы не проебали Лавку без Женьки:</h1>
+      <div id="output">0</div>
+      <div id="sub" class="sub"></div>
+    </div>
+  </main>
+
+  <footer>
+    <iframe class="player" frameborder="0" allow="clipboard-write"
+      src="https://music.yandex.ru/iframe/album/7294257/track/52010356">
+      Listen to <a href="https://music.yandex.ru/track/52010356?utm_source=web&utm_medium=copy_link">3-е сентября</a> — <a href="https://music.yandex.ru/artist/164416">Михаил Шуфутинский</a> on Yandex Music
+    </iframe>
+  </footer>
+
+  <script>
+    // Фиксированная дата начала: 3 сентября 2025 (m: 8 — сентябрь)
+    const START = { y: 2025, m: 8, d: 3 };
+
+    function toUtcMidnightFromLocalParts(y, m, d) {
+      return new Date(Date.UTC(y, m, d));
+    }
+    function getTodayUtcMidnightFromLocal() {
+      const now = new Date();
+      return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    }
+    function daysSince(y, m, d) {
+      return Math.floor((getTodayUtcMidnightFromLocal() - toUtcMidnightFromLocalParts(y, m, d)) / 86400000);
+    }
+    function pluralRu(n, forms) {
+      const n10 = n % 10, n100 = n % 100;
+      if (n10 === 1 && n100 !== 11) return forms[0];        // день
+      if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return forms[1]; // дня
+      return forms[2];                                      // дней
+    }
+
+    function update() {
+      const diff = daysSince(START.y, START.m, START.d);
+      const startText = new Date(START.y, START.m, START.d)
+        .toLocaleDateString('ru-RU', { year: 'numeric', month: 'long', day: 'numeric' });
+
+      const output = document.getElementById('output');
+      const sub = document.getElementById('sub');
+
+      if (diff >= 0) {
+        output.textContent = String(diff);
+        sub.textContent = `с ${startText}`;
+        document.title = `${diff} ${pluralRu(diff, ['день','дня','дней'])} — Лавка без Женьки`;
+      } else {
+        const left = -diff;
+        output.textContent = '0';
+        sub.textContent = `начиная с ${startText} (через ${left} ${pluralRu(left, ['день','дня','дней'])})`;
+        document.title = `-${left} дней до старта — Лавка без Женьки`;
+      }
+    }
+
+    // Обновление в следующую локальную полночь
+    (function schedule() {
+      const now = new Date();
+      const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+      setTimeout(() => { update(); schedule(); }, next - now);
+    })();
+
+    update();
+  </script>
+</body>
+</html>
